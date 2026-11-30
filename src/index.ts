@@ -164,7 +164,6 @@ export const errorHandler: ErrorHandler = ((
     try {
         // eslint-disable-next-line @typescript-eslint/no-base-to-string
         issue.errorMessage = String(errorMessage) || 'unknown'
-        // Checks if given object completely matches given match object.
         /**
          * Checks recursively if given item completely matches given
          * specification where regular expressions are tested against
