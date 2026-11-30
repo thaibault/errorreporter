@@ -22,6 +22,11 @@ import type {
     BaseLocation, ErrorHandler, Issue, IssueSpecification
 } from './type'
 
+/**
+ * Determines the global context object of the current environment
+ * ("globalThis", "window", "global" or "module" in that order of preference).
+ * @returns Determined global context.
+ */
 export const determineGlobalContext: (() => typeof globalThis) = (
 ): typeof globalThis => {
     if (typeof globalThis === 'undefined') {
@@ -44,6 +49,16 @@ export const determineGlobalContext: (() => typeof globalThis) = (
 
 export const globalContext: typeof globalThis = determineGlobalContext()
 
+/**
+ * Global error handler which reports not ignored errors once to the configured
+ * report path via a JSON post request.
+ * @param errorMessage - Error message or error event.
+ * @param url - Script location where the error occurred.
+ * @param lineNumber - Line number where the error occurred.
+ * @param columnNumber - Column number where the error occurred.
+ * @param error - Error object if available.
+ * @param _additionalParameter - Additional unused parameters.
+ */
 export const errorHandler: ErrorHandler = ((
     errorMessage: Event | string,
     url?: string,
@@ -150,6 +165,14 @@ export const errorHandler: ErrorHandler = ((
         // eslint-disable-next-line @typescript-eslint/no-base-to-string
         issue.errorMessage = String(errorMessage) || 'unknown'
         // Checks if given object completely matches given match object.
+        /**
+         * Checks recursively if given item completely matches given
+         * specification where regular expressions are tested against
+         * stringified values.
+         * @param issueItem - Item to check.
+         * @param issueItemSpecification - Specification to match against.
+         * @returns A boolean indicating whether given item matches.
+         */
         const matches = <
             I = Issue, IS extends Mapping<unknown> = IssueSpecification
         >(issueItem: I, issueItemSpecification: IS): boolean => {
@@ -189,6 +212,11 @@ export const errorHandler: ErrorHandler = ((
                 return
             }
 
+        /**
+         * Converts given primitive value into its JSON representation.
+         * @param value - Value to convert.
+         * @returns JSON string.
+         */
         const toString = (value: unknown): string => {
             if (typeof value === 'number')
                 // NOTE: JSON does not know "NaN" or "Infinity".
@@ -216,6 +244,11 @@ export const errorHandler: ErrorHandler = ((
                 '"'
         }
 
+        /**
+         * Serializes given value recursively into a JSON string.
+         * @param value - Value to serialize.
+         * @returns JSON string.
+         */
         const serialize = (value: unknown): string => {
             if (
                 value !== null &&

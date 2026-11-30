@@ -26,6 +26,12 @@ describe('errorreporter', (): void => {
     // region mockup
     let fetchHandlerCalls: Array<Array<unknown>> = []
     let fetchResult: Promise<unknown> = Promise.resolve('dummyFetchResult')
+    /**
+     * Fetch mock recording its arguments and returning the current fetch
+     * result.
+     * @param parameter - Arguments to record.
+     * @returns The configured fetch result promise.
+     */
     const fetch = ((...parameter: Array<unknown>): Promise<unknown> => {
         fetchHandlerCalls.push(parameter)
 
@@ -36,6 +42,10 @@ describe('errorreporter', (): void => {
     let reportedHandlerCall: Array<unknown> = []
     let issueToIgnoreHandlerCall: Array<unknown> = []
 
+    /**
+     * Parses the request body of the last recorded fetch call.
+     * @returns Parsed JSON body.
+     */
     const getLastBody = (): Mapping<unknown> => {
         const options =
             fetchHandlerCalls[fetchHandlerCalls.length - 1][1] as
