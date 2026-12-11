@@ -412,24 +412,30 @@ try {
 }
 
 export default errorHandler
+/**
+ * Reports given global error event.
+ * @param event - Error event to report.
+ */
+export const handleErrorEvent = (
+    event: Pick<
+        ErrorEvent, 'colno' | 'error' | 'filename' | 'lineno' | 'message'
+    >
+): void => {
+    // NOTE: Error events provide the script location as "filename".
+    errorHandler(
+        event.message,
+        event.filename,
+        event.lineno,
+        event.colno,
+        event.error as Error
+    )
+}
 
 // Register extended error handler globally.
 
 if (globalContext.addEventListener as unknown) {
     // Handling synchronous errors and general runtime errors
-    globalContext.addEventListener(
-        'error',
-        (event: ErrorEvent & { source?: string }) => {
-            errorHandler(
-                event.message,
-                event.source,
-                event.lineno,
-                event.colno,
-                event.error as Error,
-                event.filename
-            )
-        }
-    )
+    globalContext.addEventListener('error', handleErrorEvent)
 
     // Intercepting unhandled promise rejections (async/await)
     globalContext.addEventListener(

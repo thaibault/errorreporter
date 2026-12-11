@@ -19,7 +19,11 @@ import {timeout} from 'clientnode'
 import {beforeEach, describe, expect, test} from '@jest/globals'
 
 import {
-    BROWSER_ISSUE, determineGlobalContext, errorHandler, globalContext
+    BROWSER_ISSUE,
+    determineGlobalContext,
+    errorHandler,
+    globalContext,
+    handleErrorEvent
 } from './index'
 
 describe('errorreporter', (): void => {
@@ -164,6 +168,20 @@ describe('errorreporter', (): void => {
         expect(minimalBody.url).toBeNull()
     })
 
+    test('global error events report their script location', (): void => {
+        handleErrorEvent({
+            colno: 5,
+            error: new Error('global'),
+            filename: 'http://localhost/script.js',
+            lineno: 4,
+            message: 'global'
+        })
+
+        const body = getLastBody()
+        expect(body.url).toStrictEqual('http://localhost/script.js')
+        expect(body.lineNumber).toStrictEqual(4)
+        expect(body.columnNumber).toStrictEqual(5)
+    })
     test('errorHandler sends headers', (): void => {
         errorHandler('a')
 
